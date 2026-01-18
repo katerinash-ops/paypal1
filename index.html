@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TikTok">
+    
+    <title>TikTok UI Final Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #000000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #ffffff;
+            letter-spacing: -0.6px;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .header-area { opacity: 0.25; filter: blur(0.5px); }
+        .options-panel { background-color: #000000; border-top: 0.5px solid #1c1c1e; }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #313134;
+            transition: .2s; border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute; content: "";
+            height: 20px; width: 20px;
+            left: 2px; bottom: 2px;
+            background-color: white;
+            transition: .2s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #58d3ff; }
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        .earn-wrapper { position: relative; height: 52px; }
+        #balance-row { position: absolute; bottom: 0; left: 0; display: none; width: 100%; }
+
+        .text-dim { color: #86878b; }
+        .text-green-tt { color: #2ecc71; }
+        .tight-lh { line-height: 1.1; }
+
+        /* PAYPAL NOTIFICATION: iOS STYLE */
+        #paypal-notif {
+            position: fixed;
+            top: -150px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 94%;
+            max-width: 400px;
+            background: rgba(30, 30, 30, 0.75);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 20px;
+            padding: 12px 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            transition: top 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        #paypal-notif.show { top: 60px; }
+
+        .paypal-icon {
+            width: 38px; height: 38px;
+            background: #fff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .tt-icon {
+            width: 22px; height: 22px;
+            transform: scaleX(0.9);
+            stroke-width: 2.5;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen">
+
+<div id="paypal-notif">
+    <div class="paypal-icon">
+        <svg width="26" height="30" viewBox="0 0 45 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M36.1 14.5C36.1 22.1 30 26.5 22.3 26.5H16.4L13.5 44.5C13.4 45.4 12.6 46 11.7 46H1.9C1 46 0.3 45.1 0.5 44.2L7 4.1C7.2 3.1 8 2.5 8.9 2.5H23.5C31.2 2.5 36.1 6.9 36.1 14.5Z" fill="#27346A"/>
+            <path d="M44.1 20.5C44.1 28.1 38 32.5 30.3 32.5H24.4L21.5 50.5C21.4 51.4 20.6 52 19.7 52H9.9C9 52 8.3 51.1 8.5 50.2L15 10.1C15.2 9.1 16 8.5 16.9 8.5H31.5C39.2 8.5 44.1 12.9 44.1 20.5Z" fill="#27346A" style="mix-blend-mode:multiply;opacity:0.5"/>
+            <path d="M44.1 20.5C44.1 28.1 38 32.5 30.3 32.5H24.4L21.5 50.5C21.4 51.4 20.6 52 19.7 52H9.9C9 52 8.3 51.1 8.5 50.2L15 10.1C15.2 9.1 16 8.5 16.9 8.5H31.5C39.2 8.5 44.1 12.9 44.1 20.5Z" fill="#2790C3"/>
+        </svg>
+    </div>
+    <div class="flex-1">
+        <div class="flex justify-between items-center">
+            <span class="text-[14px] font-normal text-white opacity-90">PayPal</span>
+            <span class="text-[12px] text-zinc-400">now</span>
+        </div>
+        <p class="text-[14px] text-zinc-100 font-normal leading-snug mt-0.5">
+            You've received a payment of $2,842.15 from TikTok Payouts.
+        </p>
+    </div>
+</div>
+
+<div class="w-full max-w-[420px] bg-black min-h-screen flex flex-col relative border-x border-zinc-900">
+    <div class="header-area px-4 pt-4">
+        <div class="flex justify-between items-center mb-6">
+            <button class="text-3xl text-zinc-400">✕</button>
+            <span class="text-[17px] font-semibold text-zinc-400">Edit</span>
+        </div>
+        <div class="flex gap-4 mb-6">
+            <div class="relative w-28 h-28 bg-[#161719] rounded-xl overflow-hidden border border-zinc-800 text-center">
+                <div class="w-full h-full bg-zinc-900 flex flex-col justify-center items-center p-2 text-white">
+                   <p class="text-[8px] font-black leading-tight opacity-90 uppercase">JUST REALIZED YOU CAN GET PAID TO WATCH TIKTOK</p>
+                </div>
+                <div class="absolute top-2 left-2 bg-black/40 px-1.5 py-0.5 rounded text-[10px] font-bold">Cover</div>
+            </div>
+            <div class="w-28 h-28 bg-[#1c1c1e] rounded-xl flex items-center justify-center">
+                <span class="text-4xl text-[#3a3a3c] font-light">+</span>
+            </div>
+        </div>
+        <p class="text-zinc-500 text-[15px] font-bold">Add a catchy title</p>
+    </div>
+
+    <div class="options-panel px-4 pt-6 flex-grow mt-2">
+        <div class="flex items-center justify-center relative mb-8">
+            <h2 class="text-[19px] font-bold tracking-tight text-white">More options</h2>
+            <span class="absolute right-0 text-2xl text-zinc-500">✕</span>
+        </div>
+
+        <div class="space-y-7 pb-10">
+            <div class="flex items-start gap-4">
+                <svg class="tt-icon mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
+                <div class="flex-1 flex justify-between items-start">
+                    <div>
+                        <h3 class="text-[16px] font-bold leading-none text-white">Add alternative text</h3>
+                        <p class="text-[13px] text-dim mt-1 tight-lh">Description for screen readers.</p>
+                    </div>
+                    <svg class="w-4 h-4 text-zinc-600 mt-1 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+                <svg class="tt-icon mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l-8 16h16L12 2z M12 18v-4"/></svg>
+                <div class="flex-1 flex justify-between items-start">
+                    <div>
+                        <h3 class="text-[16px] font-bold leading-none text-white">AI-generated content</h3>
+                        <p class="text-[13px] text-dim mt-1 tight-lh">Tag content made by AI.</p>
+                    </div>
+                    <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+                <div class="tt-icon flex justify-center items-center text-xl font-black text-white">$</div>
+                <div class="flex-1 earn-wrapper">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h3 class="text-[16px] font-bold leading-none text-white">Watch Tiktoks & Earn</h3>
+                            <p class="text-[13px] text-dim mt-1 tight-lh">Enable payouts for watching videos.</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="earn-trigger" onchange="toggleEarn()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div id="balance-row">
+                        <div class="text-[13px] font-bold whitespace-nowrap pt-1">
+                            <span class="text-green-tt">Balance: $2,842.15</span>
+                            <span class="text-green-tt ml-2">Watched: 1,420</span>
+                            <span class="text-white font-bold ml-1.5 underline">Learn more</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+                <svg class="tt-icon mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0 0l-4-4m4 4l4-4"/></svg>
+                <div class="flex-1 flex justify-between items-start">
+                    <div>
+                        <h3 class="text-[16px] font-bold leading-none text-white">Save to device</h3>
+                        <p class="text-[13px] text-dim mt-1 tight-lh">Save post to your local storage.</p>
+                    </div>
+                    <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+                <div class="tt-icon flex justify-center items-center border-[2.5px] border-zinc-300 rounded-sm font-black text-[10px] text-white">d</div>
+                <div class="flex-1 flex justify-between items-start">
+                    <div>
+                        <h3 class="text-[16px] font-bold leading-none text-white">Save posts with watermark</h3>
+                        <p class="text-[13px] text-dim mt-1 tight-lh">Affects your posted content.</p>
+                    </div>
+                    <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+                <svg class="tt-icon mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                <div class="flex-1 flex justify-between items-center">
+                    <div>
+                        <div class="flex items-center gap-1">
+                            <h3 class="text-[16px] font-bold leading-none text-white">Audience controls</h3>
+                            <div class="text-[9px] border border-zinc-500 rounded-full w-3.5 h-3.5 flex items-center justify-center text-zinc-500 font-bold">i</div>
+                        </div>
+                        <p class="text-[13px] text-dim mt-1">Video visibility settings.</p>
+                    </div>
+                    <svg class="w-4 h-4 text-zinc-600 mt-1 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="pb-2 flex justify-center mt-auto">
+        <div class="w-32 h-1 bg-[#1c1c1e] rounded-full"></div>
+    </div>
+</div>
+
+<script>
+    function toggleEarn() {
+        const trigger = document.getElementById('earn-trigger');
+        const row = document.getElementById('balance-row');
+        const notif = document.getElementById('paypal-notif');
+        if (trigger.checked) {
+            row.style.display = 'block';
+            setTimeout(() => {
+                notif.classList.add('show');
+                if (window.navigator.vibrate) window.navigator.vibrate([80, 20, 80]);
+                setTimeout(() => { notif.classList.remove('show'); }, 6000);
+            }, 500);
+        } else {
+            row.style.display = 'none';
+            notif.classList.remove('show');
+        }
+    }
+</script>
+</body>
+</html>
